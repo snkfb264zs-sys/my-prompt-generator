@@ -1,3 +1,4 @@
+import { createSession } from "../lib/session.js";
 import { timingSafeEqual } from "node:crypto";
 
 export default function handler(req, res) {
@@ -21,5 +22,7 @@ export default function handler(req, res) {
     return res.status(401).json({ error: "Access denied" });
   }
 
+  res.setHeader("Set-Cookie",
+    `aether_session=${createSession()}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400`);
   return res.status(200).json({ authenticated: true });
 }
