@@ -37,17 +37,32 @@ export default function AnimeEditor() {
       onChange={e=>{
         const file=e.target.files[0];
         if(!file)return;
-        if(file.size>2000000){
-          S('Please select an image under 2 MB.');
+        if(file.size>20*1024*1024){
+          S('Please select an image under 20 MB.');
           return;
         }
-        const reader=new FileReader();
-        reader.onload=()=>{
-          I(reader.result);
+
+        const url=URL.createObjectURL(file);
+        const img=new Image();
+
+        img.onload=()=>{
+          const scale=Math.min(1,480/Math.max(img.width,img.height));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+          I(canvas.toDataURL('image/jpeg',0.95));
           R('');
-          S('');
+          S('Image ready');
+          URL.revokeObjectURL(url);
         };
-        reader.readAsDataURL(file);
+
+        img.onerror=()=>{
+          URL.revokeObjectURL(url);
+          S('Unable to read image.');
+        };
+
+        img.src=url;
       }}/>
 
     {image && <img src={image} alt="Original artwork"
