@@ -60,7 +60,8 @@ export default protectedRoute(async (req,res)=>{
 
     if(!response.ok||!data.result?.image){
       return res.status(502).json({
-        error:'Editing unavailable: HTTP '+response.status
+        error:'Editing unavailable: HTTP '+response.status+
+          ' — '+(data.errors?.map(e=>e.message).join('; ')||'Unknown provider error')
       });
     }
 
