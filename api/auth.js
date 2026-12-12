@@ -1,11 +1,20 @@
+import { allowRequest } from "../lib/rate-limit.js";
 import { createSession } from "../lib/session.js";
 import { timingSafeEqual } from "node:crypto";
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  try {
+    if (!(await allowRequest("login", 10, 60))) {
+      return res.status(429).json({ error: "Try again in one minute" });
+    }
+  } catch {
+    return res.status(503).json({ error: "Security unavailable" });
   }
 
   const expected = process.env.AETHER_ACCESS_PASSWORD;
